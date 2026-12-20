@@ -129,7 +129,6 @@ def calcular_metricas_calidad(
 
 def calcular_cobertura_por_kpi(df: pd.DataFrame) -> pd.DataFrame:
     """Calcula la cobertura analítica bajo Política A y Política B para los 6 KPI."""
-    n_ent = len(df)
     n_exp = int(df["expuesto"].sum())
     n_entregados = int(df["estado"].eq("entregado").sum())
     n_no_cancel = int((~df["estado"].eq("cancelado")).sum())

@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from .config import EVIDENCE_DIR, MIN_SEGMENTO_EVALUADOS, PREPARED_DIR
-from .kpis import calcular_kpis_agrupados, calcular_kpis_segmento, formatear_kpi
+from .kpis import calcular_kpis_agrupados, calcular_kpis_segmento
 
 
 @st.cache_data(show_spinner="Cargando base analítica preparada...")

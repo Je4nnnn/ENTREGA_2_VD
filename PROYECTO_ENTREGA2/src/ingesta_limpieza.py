@@ -500,7 +500,6 @@ def ejecutar_preparacion(
     df = df.merge(eventos_resumidos, on="envio_id", how="left", validate="one_to_one")
     ev_en_amp = df["lote"].eq("ampliacion")
     ev_faltante_en_amp = ev_en_amp & df["evento_recepcion"].isna()
-    corte_amp = pd.Timestamp(LOTES_CORTE["ampliacion"])
 
     # Secuencia válida: recepcion <= posterior <= corte_lote
     ev_post = df["evento_entrega"].combine_first(df["evento_cancelacion"]).combine_first(df["evento_ultimo_control"])

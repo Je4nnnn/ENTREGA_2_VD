@@ -1,9 +1,9 @@
 ﻿RA,IL,entrega,evidencia_esperada,ruta_o_pagina_evidencia
-RA1,IL1.1,E1,"Audiencia, decisión, diccionario, tipos y escalas de variables.",../Chilexpress_E1_Diagnostico.docx.pdf; ../resultados/E1/diccionario_revisado.csv; resultados/evidencias/continuidad_e1.csv
-RA1,IL1.2,E1,"EDA univariado y bivariado, granularidad, calidad y pertinencia.",../E1_diagnostico.ipynb; ../INFORME_DESARROLLO.md
+RA1,IL1.1,E1,"Audiencia, decisión, diccionario, tipos y escalas de variables.",diccionario_datos.csv; metadatos.json; resultados/evidencias/continuidad_e1.csv; resultados/evidencias/fichas_indicadores.csv
+RA1,IL1.2,E1,"EDA univariado y bivariado, granularidad, calidad y pertinencia.",resultados/evidencias/continuidad_e1.csv; resultados/evidencias/perfil_calidad_segmentado.csv; resultados/evidencias/reglas_calidad.csv; Entrega_Integrada_Chilexpress.ipynb (Sección 1 y 2)
 RA2,IL2.1,E2,"Flujo captura, limpieza, transformación y carga; contraste breve entre pandas, R y Power Query.",src/ingesta_limpieza.py; preparar_datos.py; Entrega_Integrada_Chilexpress.ipynb (Sección 2 y 5)
 RA2,IL2.2,E2,"Matriz de Munzner para tres preguntas: qué, por qué y cómo.",resultados/evidencias/matriz_munzner.csv; Entrega_Integrada_Chilexpress.ipynb (Sección 6)
-RA2,IL2.3,E2,"Tablas tidy, melt de metas, claves, cardinalidades y agregaciones.",resultados/tablas_preparadas/metas_tidy.csv; eventos_resumidos.csv; kpi_por_periodo.csv; conciliacion_cruces.csv
+RA2,IL2.3,E2,"Tablas tidy, melt de metas, claves, cardinalidades y agregaciones.",resultados/tablas_preparadas/metas_tidy.csv; resultados/tablas_preparadas/eventos_resumidos.csv; resultados/tablas_preparadas/kpi_por_periodo.csv; resultados/evidencias/conciliacion_cruces.csv
 RA3,IL3.1,E2 y E3,"Un gráfico intencionalmente deficiente, diagnóstico del error y corrección.",resultados/figuras/grafico_deficiente_vs_corregido.png; Entrega_Integrada_Chilexpress.ipynb (Sección 7)
 RA3,IL3.2,E3,"Justificación de Gestalt, atención preatentiva, marcas y canales.",dashboard_v2.py; resultados/figuras/boceto_dashboard.png; Entrega_Integrada_Chilexpress.ipynb (Sección 6)
 RA3,IL3.3,E3,"Narrativa con hallazgo, evidencia, limitación y recomendación.",Sintesis_Ejecutiva.pdf (págs. 1-3); Entrega_Integrada_Chilexpress.ipynb (Sección 8)

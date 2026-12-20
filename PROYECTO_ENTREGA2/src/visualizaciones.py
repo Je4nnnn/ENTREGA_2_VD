@@ -9,8 +9,15 @@ import matplotlib.patches as patches
 import numpy as np
 import pandas as pd
 
-from .config import FIGURES_DIR
-from .kpis import calcular_kpis_agrupados, calcular_kpis_segmento
+import sys
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from src.config import EVIDENCE_DIR, FIGURES_DIR, PREPARED_DIR
+    from src.kpis import calcular_kpis_agrupados, calcular_kpis_segmento
+else:
+    from .config import EVIDENCE_DIR, FIGURES_DIR, PREPARED_DIR
+    from .kpis import calcular_kpis_agrupados, calcular_kpis_segmento
 
 
 def generar_grafico_deficiente_vs_corregido(
@@ -46,48 +53,64 @@ def generar_grafico_deficiente_vs_corregido(
 
     # Figura comparativa lado a lado (Top 10 zonas más afectadas + resumen global)
     top = comp.head(10).copy()
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6), sharey=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 6.2), sharey=True)
     y = np.arange(len(top))
+    x_max = 132
+    label_bbox = dict(boxstyle="square,pad=0.14", facecolor="white", edgecolor="none", alpha=1.0)
 
     # Panel izquierdo: INCORRECTO
-    ax1.barh(y, top["cumplimiento_bad_pct"], color="#d97706", alpha=0.85)
+    ax1.barh(y, top["cumplimiento_bad_pct"], color="#d97706", alpha=0.85, zorder=2)
+    ax1.axvline(90.0, color="#6b7280", linestyle="--", linewidth=1.1, alpha=0.65, zorder=1)
     ax1.set_yticks(y)
     ax1.set_yticklabels([f"{r.zona} ({r.tipo_zona})" for r in top.itertuples()], fontsize=9)
-    ax1.set_xlim(0, 122)
+    ax1.set_xlim(0, x_max)
+    ax1.set_ylim(-0.6, len(top) + 0.15)
+    ax1.set_xticks([0, 20, 40, 60, 80, 100])
     ax1.set_xlabel("Cumplimiento aparente (%)")
     ax1.set_title(
         "INCORRECTO (Fines Docentes): Solo Entregados\n"
-        f"Global: {bad_pct_global:.2f}% ({bad_num_global:,} / {bad_den_global:,}) — Omite {global_ok['backlog_vencido_n']:,} vencidos en tránsito",
-        fontsize=10,
+        f"Global: {bad_pct_global:.2f}% ({bad_num_global:,} / {bad_den_global:,}) | Omite {global_ok['backlog_vencido_n']:,} vencidos en tránsito",
+        fontsize=9.8,
         color="#991b1b",
         fontweight="bold",
     )
-    ax1.grid(axis="x", linestyle="--", alpha=0.35)
+    ax1.grid(axis="x", linestyle="--", alpha=0.35, zorder=0)
     for i, r in enumerate(top.itertuples()):
-        ax1.text(r.cumplimiento_bad_pct + 0.8, i, f"{r.cumplimiento_bad_pct:.1f}% (n={r.denominador_bad:,})", va="center", fontsize=8)
+        ax1.text(
+            r.cumplimiento_bad_pct + 1.0,
+            i,
+            f"{r.cumplimiento_bad_pct:.1f}% (n={r.denominador_bad:,})",
+            va="center",
+            fontsize=8,
+            bbox=label_bbox,
+            zorder=4,
+        )
 
     # Panel derecho: CORREGIDO
     colors_ok = ["#b91c1c" if t == "rural" else "#1d4ed8" for t in top["tipo_zona"]]
-    ax2.barh(y, top["cumplimiento_pct"], color=colors_ok, alpha=0.9)
-    ax2.axvline(90.0, color="#111827", linestyle="--", linewidth=1.2, label="Meta docente (90%)")
-    ax2.set_xlim(0, 132)
+    ax2.barh(y, top["cumplimiento_pct"], color=colors_ok, alpha=0.9, zorder=2)
+    ax2.axvline(90.0, color="#111827", linestyle="--", linewidth=1.2, label="Meta docente (90%)", zorder=1)
+    ax2.set_xlim(0, x_max)
+    ax2.set_xticks([0, 20, 40, 60, 80, 100])
     ax2.set_xlabel("Cumplimiento real sobre cohorte elegible (%)")
     ax2.set_title(
         "CORREGIDO (Política B): Entregados + Vencidos en Tránsito\n"
-        f"Global: {global_ok['cumplimiento_pct']:.2f}% ({global_ok['cumplimientos']:,} / {global_ok['evaluados_cumplimiento']:,}) — Sesgo evitado: +{bad_pct_global - global_ok['cumplimiento_pct']:.2f} pp",
-        fontsize=10,
+        f"Global: {global_ok['cumplimiento_pct']:.2f}% ({global_ok['cumplimientos']:,} / {global_ok['evaluados_cumplimiento']:,}) | Sesgo evitado: +{bad_pct_global - global_ok['cumplimiento_pct']:.2f} pp",
+        fontsize=9.8,
         color="#065f46",
         fontweight="bold",
     )
-    ax2.grid(axis="x", linestyle="--", alpha=0.35)
-    ax2.legend(loc="upper right", fontsize=8, framealpha=0.95)
+    ax2.grid(axis="x", linestyle="--", alpha=0.35, zorder=0)
+    ax2.legend(loc="upper right", fontsize=8.5, framealpha=0.95)
     for i, r in enumerate(top.itertuples()):
         ax2.text(
-            r.cumplimiento_pct + 0.8,
+            r.cumplimiento_pct + 1.0,
             i,
-            f"{r.cumplimiento_pct:.1f}% (n={r.evaluados_cumplimiento:,}; +{r.sesgo_pp:.1f} pp sesgo)",
+            f"{r.cumplimiento_pct:.1f}% (n={r.evaluados_cumplimiento:,}; +{r.sesgo_pp:.1f} pp)",
             va="center",
             fontsize=8,
+            bbox=label_bbox,
+            zorder=4,
         )
 
     fig.suptitle(
@@ -203,32 +226,40 @@ def generar_figuras_analiticas(
             edgecolors="white",
             linewidth=0.8,
             label=label,
+            zorder=3,
         )
     ax.axhline(90.0, color="#374151", linestyle="--", linewidth=1, label="Meta docente (90%)")
-    offsets = {
-        "C-D07": (-170, -1.6),
-        "C-D03": (-170, 0.9),
-        "C-D11": (30, -1.3),
-        "C-D23": (-180, -1.5),
-        "C-D15": (30, 0.8),
-        "C-D19": (-185, 0.8),
+
+    ann_cfg = {
+        "C-D07": {"xytext": (-10, -18), "ha": "center", "va": "top"},
+        "C-D03": {"xytext": (-10, 12), "ha": "center", "va": "bottom"},
+        "C-D11": {"xytext": (14, -14), "ha": "left", "va": "top"},
+        "C-D23": {"xytext": (-14, -18), "ha": "right", "va": "top"},
+        "C-D15": {"xytext": (12, 14), "ha": "left", "va": "bottom"},
+        "C-D19": {"xytext": (-14, 14), "ha": "right", "va": "bottom"},
     }
     for r in ranking_ab.head(6).itertuples():
-        dx, dy = offsets.get(r.destino_id, (20, 0.6))
-        tag = f"{r.zona} ({r.turnos_asignados_B}t)" if r.turnos_asignados_B > 0 else r.zona
+        cfg = ann_cfg.get(r.destino_id, {"xytext": (8, 8), "ha": "left", "va": "bottom"})
+        tag = f"{r.zona} ({r.turnos_asignados_B} turnos)" if r.turnos_asignados_B > 0 else r.zona
         ax.annotate(
             tag,
-            (r.incumplimientos_B + dx, r.cumplimiento_pct_B + dy),
-            fontsize=8,
+            xy=(r.incumplimientos_B, r.cumplimiento_pct_B),
+            xytext=cfg["xytext"],
+            textcoords="offset points",
+            ha=cfg["ha"],
+            va=cfg["va"],
+            fontsize=8.2,
             fontweight="bold" if r.turnos_asignados_B > 0 else "normal",
+            arrowprops=dict(arrowstyle="-", color="#9ca3af", lw=0.8, shrinkA=0, shrinkB=4),
+            zorder=4,
         )
-    ax.set_xlim(900, 3520)
-    ax.set_ylim(63.5, 91.5)
+    ax.set_xlim(900, 3580)
+    ax.set_ylim(63.0, 91.5)
     ax.set_xlabel("Volumen de incumplimientos (envíos)")
     ax.set_ylabel("Cumplimiento observado (% sobre evaluados)")
     ax.set_title("Priorización Territorial (Política B): Zonas Rurales 8 y 4 lideran urgencia", fontsize=11)
     ax.grid(True, linestyle="--", alpha=0.35)
-    ax.legend()
+    ax.legend(loc="lower left")
     plt.tight_layout()
     plt.savefig(out_dir / "01_priorizacion_zonas.png", dpi=150)
     plt.close(fig)
@@ -292,16 +323,38 @@ def generar_figuras_analiticas(
     # 4. Perfil de las 6 métricas de calidad
     fig, ax = plt.subplots(figsize=(9.5, 4.5))
     cal_sorted = calidad_df.sort_values("valor_pct", ascending=True)
-    bars = ax.barh(cal_sorted["metrica"], cal_sorted["valor_pct"], color=["#059669" if "Cobertura" in m else "#d97706" for m in cal_sorted["metrica"]])
+    bars = ax.barh(
+        cal_sorted["metrica"],
+        cal_sorted["valor_pct"],
+        color=["#059669" if "Cobertura" in m else "#d97706" for m in cal_sorted["metrica"]],
+        zorder=2,
+    )
     for b, row in zip(bars, cal_sorted.itertuples()):
-        ax.text(row.valor_pct + 1.2, b.get_y() + b.get_height() / 2, f"{row.valor_pct:.2f}% ({row.numerador:,}/{row.denominador:,})", va="center", fontsize=8.5)
-    ax.set_xlim(0, 142)
+        lbl = f"{row.valor_pct:.2f}% ({row.numerador:,}/{row.denominador:,})"
+        cy = b.get_y() + b.get_height() / 2
+        if row.valor_pct >= 70.0:
+            ax.text(row.valor_pct - 1.5, cy, lbl, va="center", ha="right", fontsize=8.5, color="white", fontweight="bold", zorder=3)
+        else:
+            ax.text(row.valor_pct + 1.2, cy, lbl, va="center", ha="left", fontsize=8.5, color="#111827", zorder=3)
+    ax.set_xlim(0, 105)
+    ax.set_xticks([0, 20, 40, 60, 80, 100])
     ax.set_xlabel("Porcentaje (%)")
     ax.set_title("Resumen de las 6 Métricas de Calidad Operacional (Post-deduplicación / Ingesta)")
-    ax.grid(axis="x", linestyle="--", alpha=0.35)
+    ax.grid(axis="x", linestyle="--", alpha=0.35, zorder=0)
     plt.tight_layout()
     plt.savefig(out_dir / "04_calidad_metricas.png", dpi=150)
     plt.close(fig)
     generated.append("04_calidad_metricas.png")
 
     return generated
+
+
+if __name__ == "__main__":
+    df_prep = pd.read_parquet(PREPARED_DIR / "envios_preparados.parquet")
+    ranking_ab_df = pd.read_csv(EVIDENCE_DIR / "ranking_A_vs_B.csv")
+    sla_mes_df = pd.read_csv(EVIDENCE_DIR / "cambio_sla_mensual.csv")
+    calidad_df_in = pd.read_csv(EVIDENCE_DIR / "calidad_6_metricas.csv")
+    generar_grafico_deficiente_vs_corregido(df_prep, FIGURES_DIR)
+    generar_boceto_dashboard(FIGURES_DIR)
+    generar_figuras_analiticas(df_prep, ranking_ab_df, sla_mes_df, calidad_df_in, FIGURES_DIR)
+    print("Gráficos regenerados en:", FIGURES_DIR)

@@ -96,11 +96,11 @@ def generar_munzner_y_continuidad(ev_dir: Path) -> tuple[pd.DataFrame, pd.DataFr
     continuidad.to_csv(ev_dir / "continuidad_e1.csv", index=False, encoding="utf-8-sig")
 
     traz = pd.DataFrame([
-        ("RA1", "IL1.1", "E1", "Audiencia, decisión, diccionario, tipos y escalas de variables.", "../Chilexpress_E1_Diagnostico.docx.pdf; ../resultados/E1/diccionario_revisado.csv; resultados/evidencias/continuidad_e1.csv"),
-        ("RA1", "IL1.2", "E1", "EDA univariado y bivariado, granularidad, calidad y pertinencia.", "../E1_diagnostico.ipynb; ../INFORME_DESARROLLO.md"),
+        ("RA1", "IL1.1", "E1", "Audiencia, decisión, diccionario, tipos y escalas de variables.", "diccionario_datos.csv; metadatos.json; resultados/evidencias/continuidad_e1.csv; resultados/evidencias/fichas_indicadores.csv"),
+        ("RA1", "IL1.2", "E1", "EDA univariado y bivariado, granularidad, calidad y pertinencia.", "resultados/evidencias/continuidad_e1.csv; resultados/evidencias/perfil_calidad_segmentado.csv; resultados/evidencias/reglas_calidad.csv; Entrega_Integrada_Chilexpress.ipynb (Sección 1 y 2)"),
         ("RA2", "IL2.1", "E2", "Flujo captura, limpieza, transformación y carga; contraste breve entre pandas, R y Power Query.", "src/ingesta_limpieza.py; preparar_datos.py; Entrega_Integrada_Chilexpress.ipynb (Sección 2 y 5)"),
         ("RA2", "IL2.2", "E2", "Matriz de Munzner para tres preguntas: qué, por qué y cómo.", "resultados/evidencias/matriz_munzner.csv; Entrega_Integrada_Chilexpress.ipynb (Sección 6)"),
-        ("RA2", "IL2.3", "E2", "Tablas tidy, melt de metas, claves, cardinalidades y agregaciones.", "resultados/tablas_preparadas/metas_tidy.csv; eventos_resumidos.csv; kpi_por_periodo.csv; conciliacion_cruces.csv"),
+        ("RA2", "IL2.3", "E2", "Tablas tidy, melt de metas, claves, cardinalidades y agregaciones.", "resultados/tablas_preparadas/metas_tidy.csv; resultados/tablas_preparadas/eventos_resumidos.csv; resultados/tablas_preparadas/kpi_por_periodo.csv; resultados/evidencias/conciliacion_cruces.csv"),
         ("RA3", "IL3.1", "E2 y E3", "Un gráfico intencionalmente deficiente, diagnóstico del error y corrección.", "resultados/figuras/grafico_deficiente_vs_corregido.png; Entrega_Integrada_Chilexpress.ipynb (Sección 7)"),
         ("RA3", "IL3.2", "E3", "Justificación de Gestalt, atención preatentiva, marcas y canales.", "dashboard_v2.py; resultados/figuras/boceto_dashboard.png; Entrega_Integrada_Chilexpress.ipynb (Sección 6)"),
         ("RA3", "IL3.3", "E3", "Narrativa con hallazgo, evidencia, limitación y recomendación.", "Sintesis_Ejecutiva.pdf (págs. 1-3); Entrega_Integrada_Chilexpress.ipynb (Sección 8)"),
@@ -126,7 +126,8 @@ def generar_protocolo_y_declaracion(ev_dir: Path, root: Path) -> None:
     cols_pu = [
         "participante_anonimo", "version", "orden_version", "tarea_id",
         "respuesta_referencia", "respuesta_observada", "acierto_0_1",
-        "tiempo_segundos", "filtro_requerido_0_1", "filtro_usado_0_1", "observacion",
+        "tiempo_segundos", "filtro_requerido_0_1", "filtro_usado_0_1",
+        "dificultad_observada", "observacion",
     ]
     pd.DataFrame(columns=cols_pu).to_csv(ev_dir / "pruebas_usuarios.csv", index=False, encoding="utf-8-sig")
 
@@ -382,6 +383,16 @@ def construir_y_ejecutar_notebook(root: Path) -> None:
     print("Shape metas_tidy:", metas_tidy.shape)
     display(metas_tidy.head(6))
 
+    print("\\n--- Ficha de las 4 Tablas Preparadas (unidad, clave única, cobertura y granularidad) ---")
+    kpi_per = pd.read_parquet(PREPARED_DIR / "kpi_por_periodo.parquet")
+    ficha_tablas = pd.DataFrame([
+        ("envios_preparados.parquet", "1 envío observado al corte de su lote", "envio_id", len(df), "2025-01 a 2025-12 (cortes UTC 08-07-25, 08-08-25, 08-01-26)", "Hecho principal + flags R02-R12 + máscaras KPI"),
+        ("eventos_resumidos.parquet/.csv", "1 envío del lote ampliación (agregado 1:1)", "envio_id", len(prep["eventos_resumidos"]), "2025-08 a 2025-12 (corte 08-01-26)", "Detalle de eventos pivoteado sin duplicar costos"),
+        ("metas_tidy.csv", "1 destino x indicador x mes", "(destino_id, indicador, mes)", len(metas_tidy), "2025-01 a 2025-12 (24 destinos x 12 meses)", "Formato largo (melt) reemplaza metas_ancho"),
+        ("kpi_por_periodo.parquet/.csv", "1 mes x destino x servicio x política", "(politica, mes, destino_id, servicio)", len(kpi_per), "2025-01 a 2025-12 (Política A y B)", "Agregados precalculados con numerador/denominador"),
+    ], columns=["tabla", "unidad_observacion", "clave_unica", "filas", "cobertura_temporal", "estructura_tidy"])
+    display(ficha_tablas)
+
     print("\\n--- Muestra de Bitácora de Decisiones y Cuarentena ---")
     display(prep["bitacora"]["accion"].value_counts().rename_axis("accion").reset_index(name="registros"))
     display(prep["cuarentena"]["motivos_cuarentena"].value_counts().head(8).rename_axis("motivo").reset_index(name="filas"))
@@ -450,12 +461,16 @@ def construir_y_ejecutar_notebook(root: Path) -> None:
     mensual = calcular_kpis_agrupados(df[df["mes"].notna()], ["mes"], politica="B")
     display(mensual[["mes", "evaluados_cumplimiento", "incumplimientos", "cumplimiento_pct", "costo_entregado_clp", "atraso_entregados_p90_h"]])
 
+    print("\\n--- Comparación de estratos (igual servicio y ruralidad, Política B) ---")
+    display(estratos[["destino_id", "zona", "tipo_zona", "servicio", "evaluados_cumplimiento", "cumplimiento_pct", "atraso_entregados_media_h", "atraso_entregados_mediana_h", "atraso_entregados_p90_h", "backlog_vencido_n"]].head(12))
+
     print("\\n--- Efecto SLA rural octubre vs duración física real ---")
     display(sla_mes[(sla_mes["tipo_zona"] == "rural") & (sla_mes["mes"].isin(["2025-08", "2025-09", "2025-10", "2025-11", "2025-12"]))][["mes", "servicio", "evaluados_cumplimiento", "cumplimiento_pct", "sla_vigente_media_h", "duracion_fisica_media_h", "atraso_entregados_p90_h"]])
 
     display(Image(filename=str(FIGURES_DIR / "01_priorizacion_zonas.png"), width=800))
     display(Image(filename=str(FIGURES_DIR / "02_tendencia_mensual_sla.png"), width=800))
     display(Image(filename=str(FIGURES_DIR / "03_atraso_entregados_cola.png"), width=800))
+    display(Image(filename=str(FIGURES_DIR / "04_calidad_metricas.png"), width=800))
     """)
 
     md("## 9. Seis Pruebas Mínimas Ejecutables y Referencias de Trazabilidad")

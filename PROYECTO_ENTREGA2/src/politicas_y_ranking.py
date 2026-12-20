@@ -275,10 +275,6 @@ def analisis_estratos_y_sla(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFram
         .agg(
             sla_vigente_media_h=("sla_horas_vigente", "mean"),
             promesa_media_h=("promesa_h", "mean"),
-            duracion_fisica_entregados_media_h=(
-                "entrega",
-                lambda s: np.nan,
-            ),
         )
     )
     # Calcular duración física real en entregados válidos (entrega - fecha) para demostrar efecto SLA vs duración
