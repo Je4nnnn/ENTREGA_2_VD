@@ -1,0 +1,7 @@
+﻿metrica_id,metrica,etapa,numerador,denominador,valor_pct,detalle
+M1,Incompletitud crítica,Post-deduplicación y normalización (antes de exclusión),4540,2389418,0.19000442785649058,"Excluye 10,582 nulos estructurales de entrega en tránsito/cancelado"
+M2,Duplicación exacta,Ingesta física (pre-deduplicación),700,240700,0.29081844619858743,Conflictos de clave con valores distintos (R05): 0
+M3,Invalidez,Post-deduplicación y normalización (antes de exclusión),6730,240000,2.8041666666666667,Filas únicas con al menos una regla R02-R12 fallida (cada fila cuenta una vez)
+M4,Integridad de cruces,Post-deduplicación y normalización (antes de exclusión),1500,580000,0.25862068965517243,"0 coincidencias: 1500 (destino=580, SLA=920, eventos=0); múltiples: 0"
+M5,Latencia excesiva (>48 h),Post-deduplicación y normalización (antes de exclusión),37136,239360,15.514705882352942,"Cobertura evaluable=99.73%; anomalías aparte: 300 demora<0, 340 sin fecha"
+M6,Cobertura analítica (Cumplimiento),Post-deduplicación y normalización (antes de exclusión),232957,233657,99.70041556640717,"Expuestos=233,657; evaluados=232,957; desconocidos=700"

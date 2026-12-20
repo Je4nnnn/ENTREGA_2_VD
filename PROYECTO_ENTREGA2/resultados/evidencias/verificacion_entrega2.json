@@ -1,0 +1,10 @@
+{
+  "hashes_fuentes_ok": true,
+  "paginas_sintesis_pdf": 3,
+  "notebook_ejecutado_sin_errores": true,
+  "pruebas_tecnicas_aprobadas": 6,
+  "concordancia_exportacion_vs_notebook": true,
+  "concordancia_muestra_Q4_rural_cumplimiento_pct": 65.467674909735,
+  "dashboard_v1_y_v2_ok": true,
+  "filtro_vacio_sin_datos_ok": true
+}

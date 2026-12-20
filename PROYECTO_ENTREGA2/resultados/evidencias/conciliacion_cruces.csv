@@ -1,0 +1,4 @@
+﻿cruce,filas_antes,filas_despues,claves_distintas_antes,claves_distintas_despues,sin_correspondencia,coincidencias_multiples,suma_tarifa_antes_clp,suma_tarifa_despues_clp,suma_costo_antes_clp,suma_costo_despues_clp
+envios -> destinos.csv (N:1),240000,240000,240000,240000,580,0,1679459517.0,1679459517.0,1092883618.0,1092883618.0
+"envios -> sla_historial.csv (temporal [desde, hasta))",240000,240000,240000,240000,920,0,1679459517.0,1679459517.0,1092883618.0,1092883618.0
+envios -> eventos_resumidos (1:1 desde eventos_envio.csv),240000,240000,240000,240000,0,0,1679459517.0,1679459517.0,1092883618.0,1092883618.0

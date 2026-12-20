@@ -1,0 +1,7 @@
+﻿prueba,estado,detalle
+P01_cohorte_evaluable,PASS,cumplimiento=50.00% (2/4)
+P02_eventos_repetidos,PASS,costo_integrado=5000 CLP
+P03_primer_intento,PASS,primer_intento=66.67% (2/3)
+P04_denominador_cero,PASS,"estado_resultado=Sin datos, cumplimiento=None"
+P05_filtro_vacio,PASS,esquema estable y estado='Sin datos'
+P06_reingesta_identica,PASS,240.000 entidades y 6 KPI idénticos (tol=1e-9)

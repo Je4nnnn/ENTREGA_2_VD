@@ -1,0 +1,17 @@
+﻿RA,IL,entrega,evidencia_esperada,ruta_o_pagina_evidencia
+RA1,IL1.1,E1,"Audiencia, decisión, diccionario, tipos y escalas de variables.",../Chilexpress_E1_Diagnostico.docx.pdf; ../resultados/E1/diccionario_revisado.csv; resultados/evidencias/continuidad_e1.csv
+RA1,IL1.2,E1,"EDA univariado y bivariado, granularidad, calidad y pertinencia.",../E1_diagnostico.ipynb; ../INFORME_DESARROLLO.md
+RA2,IL2.1,E2,"Flujo captura, limpieza, transformación y carga; contraste breve entre pandas, R y Power Query.",src/ingesta_limpieza.py; preparar_datos.py; Entrega_Integrada_Chilexpress.ipynb (Sección 2 y 5)
+RA2,IL2.2,E2,"Matriz de Munzner para tres preguntas: qué, por qué y cómo.",resultados/evidencias/matriz_munzner.csv; Entrega_Integrada_Chilexpress.ipynb (Sección 6)
+RA2,IL2.3,E2,"Tablas tidy, melt de metas, claves, cardinalidades y agregaciones.",resultados/tablas_preparadas/metas_tidy.csv; eventos_resumidos.csv; kpi_por_periodo.csv; conciliacion_cruces.csv
+RA3,IL3.1,E2 y E3,"Un gráfico intencionalmente deficiente, diagnóstico del error y corrección.",resultados/figuras/grafico_deficiente_vs_corregido.png; Entrega_Integrada_Chilexpress.ipynb (Sección 7)
+RA3,IL3.2,E3,"Justificación de Gestalt, atención preatentiva, marcas y canales.",dashboard_v2.py; resultados/figuras/boceto_dashboard.png; Entrega_Integrada_Chilexpress.ipynb (Sección 6)
+RA3,IL3.3,E3,"Narrativa con hallazgo, evidencia, limitación y recomendación.",Sintesis_Ejecutiva.pdf (págs. 1-3); Entrega_Integrada_Chilexpress.ipynb (Sección 8)
+RA4,IL4.1,E3,Registro de riesgos de interpretación y su relación con calidad.,resultados/evidencias/fichas_indicadores.csv; resultados/evidencias/reglas_calidad.csv; Sintesis_Ejecutiva.pdf
+RA4,IL4.2,E3,"Aciertos, tiempo de comprensión e interacción en tareas.",anexos/protocolo_pruebas_usuarios.md; resultados/evidencias/pruebas_usuarios.csv
+RA4,IL4.3,E3 y E4,Comparación de versiones y plan de mejora medible.,dashboard_v1.py; dashboard_v2.py; anexos/protocolo_pruebas_usuarios.md
+RA5,IL5.1,E3,"Jerarquía, color, legibilidad, filtros e indicadores visuales.",dashboard_v2.py; resultados/figuras/boceto_dashboard.png
+RA5,IL5.2,E2 y E3,"Completitud, consistencia y actualidad con denominadores explícitos.",resultados/evidencias/calidad_6_metricas.csv; resultados/evidencias/cobertura_por_kpi.csv
+RA6,IL6.1,E3,Seis fichas de KPI de negocio y dos métricas de efectividad visual.,"resultados/evidencias/fichas_indicadores.csv (K1-K6, V1-V2)"
+RA6,IL6.2,E3,"Seis fichas de calidad y riesgo, umbrales, responsable y acción.",resultados/evidencias/fichas_indicadores.csv (M1-M6); resultados/evidencias/reglas_calidad.csv
+RA6,IL6.3,E3 y E4,"Interpretación de pruebas, actualización y decisión de mejora.",src/pruebas_tecnicas.py; resultados/evidencias/resultados_pruebas_tecnicas.csv; validar_entrega.py

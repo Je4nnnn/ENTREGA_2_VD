@@ -1,0 +1,7 @@
+﻿kpi_id,kpi,universo,unidades_universo,validas_politica_A,cobertura_A_pct,validas_politica_B,cobertura_B_pct,diferencia_registros_B_menos_A
+K1,Cumplimiento,expuestos (no cancelados vencidos),233657,227418,97.32984674116332,232957,99.70041556640717,5539
+K2,Costo por envío entregado,entregados,229418,222967,97.18810206696946,229418,100.0,6451
+K3,Margen operacional docente,no cancelados,233989,227418,97.1917483300497,233989,100.0,6571
+K4,Entrega en primer intento,entregados,229418,222967,97.18810206696946,229418,100.0,6451
+K5,Backlog vencido,expuestos (no cancelados vencidos),233657,227418,97.32984674116332,233657,100.0,6239
+K6,Atraso P90 de entregados,entregados,229418,222967,97.18810206696946,228393,99.55321727153057,5426

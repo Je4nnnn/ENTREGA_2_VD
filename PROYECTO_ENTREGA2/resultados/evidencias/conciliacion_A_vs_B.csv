@@ -1,0 +1,8 @@
+﻿magnitud,politica_A,politica_B,diferencia_B_menos_A,diferencia_relativa_pct,unidad
+Exposición (promesas vencidas no canceladas),227418.0,233657.0,6239.0,2.743406414619775,envíos
+Evaluados cumplimiento,227418.0,232957.0,5539.0,2.4356031624585563,envíos
+Incumplimientos,38751.0,40100.0,1349.0,3.4812004851487703,envíos
+Backlog vencido,4451.0,4564.0,113.0,2.5387553358795776,envíos
+Tarifa total no cancelados (margen),1630953913.0,1679459517.0,48505604.0,2.974063436947651,CLP
+Costo total entregados,1037208120.0,1070807075.0,33598955.0,3.23936482487237,CLP
+Costo total no cancelados (margen),1058625204.0,1092883618.0,34258414.0,3.23612302735237,CLP
