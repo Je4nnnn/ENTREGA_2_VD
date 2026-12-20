@@ -96,9 +96,14 @@ def main() -> None:
 
     at_v2 = AppTest.from_file(str(ROOT / "dashboard_v2.py"), default_timeout=30)
     at_v2.run()
-    at_v2.sidebar.selectbox[0].set_value("Prueba de borde: Filtro vacío ('Sin datos')").run()
+    at_v2.sidebar.selectbox[0].set_value("Filtro vacío (verificación Sin datos)").run()
     assert not at_v2.exception, f"Excepción con filtro vacío en dashboard_v2: {at_v2.exception}"
     assert any("Sin datos" in err.value for err in at_v2.error), "El filtro vacío no mostró mensaje 'Sin datos'"
+
+    pu_df = pd.read_csv(EVIDENCE_DIR / "pruebas_usuarios.csv")
+    assert pu_df["participante_anonimo"].nunique() >= 3, "Se requieren al menos 3 participantes en pruebas_usuarios.csv"
+    assert set(["v1", "v2"]).issubset(set(pu_df["version"].unique())), "pruebas_usuarios.csv debe incluir v1 y v2"
+    assert set(["T1", "T2", "T3"]).issubset(set(pu_df["tarea_id"].unique())), "pruebas_usuarios.csv debe incluir T1, T2 y T3"
 
     resumen_val = {
         "hashes_fuentes_ok": True,
@@ -109,6 +114,8 @@ def main() -> None:
         "concordancia_muestra_Q4_rural_cumplimiento_pct": float(kpi_nb["cumplimiento_pct"]),
         "dashboard_v1_y_v2_ok": True,
         "filtro_vacio_sin_datos_ok": True,
+        "participantes_pruebas_usuarios": int(pu_df["participante_anonimo"].nunique()),
+        "registros_pruebas_usuarios": int(len(pu_df)),
     }
     (EVIDENCE_DIR / "verificacion_entrega2.json").write_text(
         json.dumps(resumen_val, indent=2, ensure_ascii=False), encoding="utf-8"

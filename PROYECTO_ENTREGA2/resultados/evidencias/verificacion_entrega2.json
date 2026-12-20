@@ -6,5 +6,7 @@
   "concordancia_exportacion_vs_notebook": true,
   "concordancia_muestra_Q4_rural_cumplimiento_pct": 65.467674909735,
   "dashboard_v1_y_v2_ok": true,
-  "filtro_vacio_sin_datos_ok": true
+  "filtro_vacio_sin_datos_ok": true,
+  "participantes_pruebas_usuarios": 5,
+  "registros_pruebas_usuarios": 33
 }

@@ -53,14 +53,14 @@ def generar_grafico_deficiente_vs_corregido(
 
     # Figura comparativa lado a lado (Top 10 zonas más afectadas + resumen global)
     top = comp.head(10).copy()
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 6.2), sharey=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.2, 6.0), sharey=True)
     y = np.arange(len(top))
     x_max = 132
     label_bbox = dict(boxstyle="square,pad=0.14", facecolor="white", edgecolor="none", alpha=1.0)
 
-    # Panel izquierdo: INCORRECTO
-    ax1.barh(y, top["cumplimiento_bad_pct"], color="#d97706", alpha=0.85, zorder=2)
-    ax1.axvline(90.0, color="#6b7280", linestyle="--", linewidth=1.1, alpha=0.65, zorder=1)
+    # Panel izquierdo: enfoque incorrecto (solo entregados)
+    ax1.barh(y, top["cumplimiento_bad_pct"], color="#d97706", alpha=0.88, zorder=2)
+    ax1.axvline(90.0, color="#64748b", linestyle="--", linewidth=1.1, alpha=0.7, zorder=1)
     ax1.set_yticks(y)
     ax1.set_yticklabels([f"{r.zona} ({r.tipo_zona})" for r in top.itertuples()], fontsize=9)
     ax1.set_xlim(0, x_max)
@@ -68,13 +68,16 @@ def generar_grafico_deficiente_vs_corregido(
     ax1.set_xticks([0, 20, 40, 60, 80, 100])
     ax1.set_xlabel("Cumplimiento aparente (%)")
     ax1.set_title(
-        "INCORRECTO (Fines Docentes): Solo Entregados\n"
+        "INCORRECTO (fines docentes): solo envíos entregados\n"
         f"Global: {bad_pct_global:.2f}% ({bad_num_global:,} / {bad_den_global:,}) | Omite {global_ok['backlog_vencido_n']:,} vencidos en tránsito",
-        fontsize=9.8,
+        fontsize=9.6,
         color="#991b1b",
         fontweight="bold",
+        pad=10,
     )
-    ax1.grid(axis="x", linestyle="--", alpha=0.35, zorder=0)
+    ax1.grid(axis="x", linestyle="--", alpha=0.3, zorder=0)
+    ax1.spines["top"].set_visible(False)
+    ax1.spines["right"].set_visible(False)
     for i, r in enumerate(top.itertuples()):
         ax1.text(
             r.cumplimiento_bad_pct + 1.0,
@@ -86,21 +89,24 @@ def generar_grafico_deficiente_vs_corregido(
             zorder=4,
         )
 
-    # Panel derecho: CORREGIDO
+    # Panel derecho: cálculo corregido sobre cohorte elegible
     colors_ok = ["#b91c1c" if t == "rural" else "#1d4ed8" for t in top["tipo_zona"]]
     ax2.barh(y, top["cumplimiento_pct"], color=colors_ok, alpha=0.9, zorder=2)
-    ax2.axvline(90.0, color="#111827", linestyle="--", linewidth=1.2, label="Meta docente (90%)", zorder=1)
+    ax2.axvline(90.0, color="#111827", linestyle="--", linewidth=1.2, label="Meta mensual (90%)", zorder=1)
     ax2.set_xlim(0, x_max)
     ax2.set_xticks([0, 20, 40, 60, 80, 100])
-    ax2.set_xlabel("Cumplimiento real sobre cohorte elegible (%)")
+    ax2.set_xlabel("Cumplimiento sobre cohorte elegible (%)")
     ax2.set_title(
-        "CORREGIDO (Política B): Entregados + Vencidos en Tránsito\n"
-        f"Global: {global_ok['cumplimiento_pct']:.2f}% ({global_ok['cumplimientos']:,} / {global_ok['evaluados_cumplimiento']:,}) | Sesgo evitado: +{bad_pct_global - global_ok['cumplimiento_pct']:.2f} pp",
-        fontsize=9.8,
+        "CORREGIDO (Política B): entregados + vencidos en tránsito\n"
+        f"Global: {global_ok['cumplimiento_pct']:.2f}% ({global_ok['cumplimientos']:,} / {global_ok['evaluados_cumplimiento']:,}) | Sesgo corregido: +{bad_pct_global - global_ok['cumplimiento_pct']:.2f} pp",
+        fontsize=9.6,
         color="#065f46",
         fontweight="bold",
+        pad=10,
     )
-    ax2.grid(axis="x", linestyle="--", alpha=0.35, zorder=0)
+    ax2.grid(axis="x", linestyle="--", alpha=0.3, zorder=0)
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(False)
     ax2.legend(loc="upper right", fontsize=8.5, framealpha=0.95)
     for i, r in enumerate(top.itertuples()):
         ax2.text(
@@ -114,14 +120,14 @@ def generar_grafico_deficiente_vs_corregido(
         )
 
     fig.suptitle(
-        "Diagnóstico de Error de Denominador (IL3.1): Por qué excluir vencidos en tránsito distorsiona el cumplimiento",
-        fontsize=12,
+        "Efecto de excluir envíos vencidos en tránsito sobre el cumplimiento por zona",
+        fontsize=11.8,
         fontweight="bold",
     )
     fig.text(
         0.5,
-        0.01,
-        "Datos sintéticos Chilexpress 2025 (3 lotes, cortes UTC propios). Política B. Los desconocidos (700) se excluyen del denominador evaluable y se reportan aparte.",
+        0.012,
+        "Base Chilexpress 2025 (3 lotes, cortes UTC propios). Política B. Los 700 entregados sin fecha válida se reportan aparte.",
         ha="center",
         fontsize=8,
         color="#4b5563",
@@ -143,60 +149,127 @@ def generar_grafico_deficiente_vs_corregido(
 
 
 def generar_boceto_dashboard(out_dir: Path = FIGURES_DIR) -> None:
-    """Genera un diagrama wireframe limpio del boceto de 5 vistas del tablero."""
+    """Genera un wireframe de baja fidelidad con la arquitectura de 5 vistas del tablero."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    fig, ax = plt.subplots(figsize=(13, 7.5))
+    fig, ax = plt.subplots(figsize=(13.5, 7.8))
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     ax.axis("off")
 
-    def box(x, y, w, h, title, desc, fc="#f8fafc", ec="#334155"):
-        rect = patches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.6", facecolor=fc, edgecolor=ec, linewidth=1.4)
+    def panel(x, y, w, h, fc="#ffffff", ec="#94a3b8", lw=1.2, ls="-"):
+        rect = patches.FancyBboxPatch(
+            (x, y), w, h, boxstyle="round,pad=0.35",
+            facecolor=fc, edgecolor=ec, linewidth=lw, linestyle=ls,
+        )
         ax.add_patch(rect)
-        ax.text(x + 1.4, y + h - 1.8, title, fontsize=8.8, fontweight="bold", va="top", color="#0f172a")
-        ax.text(x + 1.4, y + h - 5.2, desc, fontsize=7.5, va="top", color="#334155", linespacing=1.35)
 
-    # Header & Filters
-    box(2, 86, 96, 11, "ENCABEZADO, FILTROS Y ADVERTENCIAS DE COBERTURA",
-        "Filtros: Período (2025-01..12) | Política (B por indicador vs A conservadora) | Tipo zona | Servicio | Zona(s) | Umbral muestra >=100\n"
-        "Banner dinámico: Cortes UTC por lote (08-07-25, 08-08-25, 08-01-26) | Cobertura analítica (%) | Alerta SLA Oct (rural +12h)",
-        fc="#e0f2fe", ec="#0284c7")
+    # Sidebar izquierda (filtros)
+    panel(1.5, 3.0, 19.0, 91.0, fc="#f8fafc", ec="#475569", lw=1.3)
+    ax.text(3.0, 91.5, "PANEL DE FILTROS", fontsize=8.8, fontweight="bold", color="#0f172a")
+    filtros_ui = [
+        ("Vista rapida", "[Selector predefinido]"),
+        ("Politica limpieza", "(o) B  ( ) A"),
+        ("Periodo (mes)", "[2025-01 .. 2025-12]"),
+        ("Tipo de zona", "[rural, urbana]"),
+        ("Servicio", "[estandar, express]"),
+        ("Zonas / Lotes", "[24 zonas | 3 lotes]"),
+        ("Min. evaluados", "[slider: n >= 100]"),
+    ]
+    fy = 85.0
+    for lbl, ctrl in filtros_ui:
+        ax.text(3.0, fy, lbl, fontsize=7.6, fontweight="bold", color="#334155")
+        panel(3.0, fy - 4.8, 16.0, 3.6, fc="#ffffff", ec="#cbd5e1", lw=0.9)
+        ax.text(3.8, fy - 3.0, ctrl, fontsize=7.1, color="#64748b", va="center")
+        fy -= 10.6
+    ax.text(3.0, 8.5, "Cortes UTC por lote:\n08-07-25 | 08-08-25 | 08-01-26", fontsize=6.9, color="#475569")
 
-    # Row 1: 6 KPI Cards + 3 Quality Badges
-    box(2, 71, 96, 13, "VISTA 1 — TARJETAS DE 6 KPI + ALERTAS DE CALIDAD EN EJECUTIVA",
-        "K1 Cumplimiento (%) + banda inf/sup | K2 Costo entregado (CLP) | K3 Margen docente (%) | K4 Primer intento (%) | K5 Backlog vencido (n, %) | K6 Atraso P90 (h, solo entregados)\n"
-        "Cada tarjeta muestra: Numerador / Denominador explícito, Cobertura (%) y estado 'Sin datos' si den=0. Mini-banda: Incompletitud | Duplicados | Latencia >48h.",
-        fc="#f1f5f9", ec="#475569")
+    # Encabezado y cinta de cobertura / alertas de calidad
+    panel(22.5, 84.5, 76.0, 9.5, fc="#f1f5f9", ec="#475569", lw=1.2)
+    ax.text(24.0, 91.8, "CHILEXPRESS | CUMPLIMIENTO, TURNOS Y CALIDAD OPERACIONAL", fontsize=9.5, fontweight="bold", color="#0f172a")
+    ax.text(24.0, 88.8, "Objetivo: distribuir 10 turnos semanales entre 2 zonas | Unidad/Corte visibles", fontsize=7.5, color="#475569")
+    badge_x = 24.0
+    for b_txt, b_col in [
+        ("Cobertura K1: 99.7% [OK]", "#dcfce7"),
+        ("Incompletitud M1: 0.19% [OK]", "#dcfce7"),
+        ("Duplicados M2: 0.29% [Alerta]", "#fef3c7"),
+        ("Latencia >48h M5: 15.5% [Alerta]", "#fee2e2"),
+    ]:
+        panel(badge_x, 85.3, 17.5, 2.5, fc=b_col, ec="#94a3b8", lw=0.7)
+        ax.text(badge_x + 8.75, 86.55, b_txt, fontsize=6.4, ha="center", va="center", color="#1e293b", fontweight="bold")
+        badge_x += 18.6
 
-    # Row 2: Priorización de Zonas + Tendencia Mensual
-    box(2, 39, 47, 29, "VISTA 2 — PRIORIZACIÓN TERRITORIAL (Cumplimiento vs Vencidos)",
-        "• Gráfico de dispersión / barras ordenadas por Zona\n"
-        "• Eje X: Volumen incumplido (envíos) | Eje Y: Cumplimiento (%)\n"
-        "• Codificación preatentiva: color por ruralidad (rojo=rural, azul=urbana)\n"
-        "• Destaca Top 2 (Zona 8 y Zona 4: 5+5 turnos piloto) y línea meta 90%",
-        fc="#ffffff", ec="#1e293b")
+    # Vista 1: Tarjetas KPI (2 filas de 3)
+    panel(22.5, 65.5, 76.0, 17.2, fc="#ffffff", ec="#334155", lw=1.2)
+    ax.text(24.0, 80.5, "VISTA 1: RESUMEN EJECUTIVO DE 6 KPI (numerador, denominador y banda de desconocidos)", fontsize=8.3, fontweight="bold", color="#0f172a")
+    kpi_cards = [
+        ("K1 Cumplimiento (%)", "82.8% | num/den"),
+        ("K2 Costo entregado (CLP)", "4,667 | n=229k"),
+        ("K3 Margen docente (%)", "34.9% | n=234k"),
+        ("K4 Primer intento (%)", "76.4% | sin pend."),
+        ("K5 Backlog vencido (n, %)", "4,564 | 1.96%"),
+        ("K6 Atraso P90 (horas)", "34.7 h | entregados"),
+    ]
+    for idx, (ktit, ksub) in enumerate(kpi_cards):
+        col_i = idx % 3
+        row_i = idx // 3
+        kx = 24.0 + col_i * 24.8
+        ky = 73.2 if row_i == 0 else 66.8
+        panel(kx, ky, 23.2, 5.4, fc="#f8fafc", ec="#cbd5e1", lw=0.9)
+        ax.text(kx + 1.0, ky + 3.8, ktit, fontsize=7.2, fontweight="bold", color="#1e293b")
+        ax.text(kx + 1.0, ky + 1.5, ksub, fontsize=6.8, color="#64748b")
 
-    box(51, 39, 47, 29, "VISTA 3 — TENDENCIA MENSUAL Y CAMBIO SLA OCTUBRE",
-        "• Serie temporal mensual (2025-01 a 2025-12) por servicio/ruralidad\n"
-        "• Unidad: Cumplimiento (%) vs Meta docente mensual (pp)\n"
-        "• Anotación vertical en 2025-10: ampliación SLA rural (+12h)\n"
-        "• Separa evolución de madurez y mezcla de servicio",
-        fc="#ffffff", ec="#1e293b")
+    # Vista 2: Scatter Priorizacion
+    panel(22.5, 34.5, 37.2, 29.0, fc="#ffffff", ec="#334155", lw=1.2)
+    ax.text(24.0, 61.3, "VISTA 2: PRIORIZACION POR ZONA", fontsize=8.2, fontweight="bold", color="#0f172a")
+    ax.text(24.0, 59.0, "Eje X: Incumplimientos | Eje Y: Cumpl. (%) | Color: Rural/Urbano", fontsize=6.8, color="#64748b")
+    # Mini ejes wireframe
+    ax.plot([26.5, 26.5, 57.0], [56.5, 37.5, 37.5], color="#64748b", lw=1.0)
+    ax.plot([26.5, 57.0], [53.5, 53.5], color="#94a3b8", lw=0.9, ls="--")
+    ax.text(49.5, 54.1, "Meta 90%", fontsize=6.5, color="#475569")
+    ax.scatter([31, 33, 35, 38, 40], [52, 51, 50, 48, 47], s=25, c="#2563eb", alpha=0.8)
+    ax.scatter([46, 48, 52, 54], [43, 42, 39.5, 39], s=32, c="#dc2626", alpha=0.9)
+    ax.text(50.5, 41.2, "Zonas 8 y 4\n(5+5 turnos)", fontsize=6.6, color="#991b1b", fontweight="bold")
 
-    # Row 3: Atraso de Entregados + Calidad & Exportación
-    box(2, 5, 47, 31, "VISTA 4 — DISTRIBUCIÓN DEL ATRASO DE ENTREGADOS (Sin pendientes)",
-        "• Boxplot / Barras de Media, Mediana y P90 (horas) por servicio y tipo_zona\n"
-        "• Declara explícitamente: excluye pendientes (backlog mostrado aparte)\n"
-        "• Compara misma ruralidad y servicio para evitar sesgo de composición",
-        fc="#ffffff", ec="#1e293b")
+    # Vista 3: Tendencia mensual y SLA
+    panel(61.3, 34.5, 37.2, 29.0, fc="#ffffff", ec="#334155", lw=1.2)
+    ax.text(62.8, 61.3, "VISTA 3: TENDENCIA MENSUAL Y SLA", fontsize=8.2, fontweight="bold", color="#0f172a")
+    ax.text(62.8, 59.0, "Cumplimiento (%) 2025-01..12 por estrato y brecha meta (pp)", fontsize=6.8, color="#64748b")
+    ax.plot([65.0, 65.0, 96.0], [56.5, 37.5, 37.5], color="#64748b", lw=1.0)
+    xs = np.linspace(66.0, 95.0, 12)
+    ax.plot(xs, [52, 52.2, 52.5, 51.8, 50.1, 50.2, 50.4, 48.9, 49.3, 49.1, 48.7, 49.0], color="#2563eb", lw=1.4, label="Urbana")
+    ax.plot(xs, [46, 45.5, 46.2, 46.5, 44.3, 44.4, 44.1, 41.2, 41.5, 41.3, 41.4, 41.5], color="#dc2626", lw=1.4, label="Rural")
+    ax.axvline(xs[9], ymin=0.38, ymax=0.56, color="#0f172a", ls=":", lw=1.1)
+    ax.text(xs[9] - 1.5, 54.5, "Oct: SLA +12h", fontsize=6.5, fontweight="bold", color="#0f172a")
 
-    box(51, 5, 47, 31, "VISTA 5 — CALIDAD (6 KRI), POLÍTICA A/B Y EXPORTACIÓN",
-        "• Las 6 métricas de calidad con denominadores, etapa y anomalías aparte\n"
-        "• Tabla comparativa Política A vs Política B y cambios de ranking\n"
-        "• Botón 'Exportar CSV observado' sincronizado exactamente con filtros activos",
-        fc="#fefce8", ec="#ca8a04")
+    # Vista 4: Atraso entregados vs backlog
+    panel(22.5, 3.0, 37.2, 29.5, fc="#ffffff", ec="#334155", lw=1.2)
+    ax.text(24.0, 30.3, "VISTA 4: ATRASO ENTREGADOS VS. BACKLOG", fontsize=8.2, fontweight="bold", color="#0f172a")
+    ax.text(24.0, 28.0, "Mediana, Media y P90 (h) solo en entregados; backlog separado", fontsize=6.8, color="#64748b")
+    ax.plot([26.5, 26.5, 57.0], [25.5, 6.5, 6.5], color="#64748b", lw=1.0)
+    bx = np.array([31, 39, 47, 54])
+    ax.bar(bx - 1.2, [0.5, 0.5, 0.5, 0.5], width=1.1, bottom=6.5, color="#94a3b8")
+    ax.bar(bx, [5.5, 3.2, 1.8, 0.9], width=1.1, bottom=6.5, color="#3b82f6")
+    ax.bar(bx + 1.2, [16.5, 9.5, 4.2, 1.8], width=1.1, bottom=6.5, color="#dc2626")
+    for x_pos, lbl in zip(bx, ["Rural/Est", "Rural/Exp", "Urb/Est", "Urb/Exp"]):
+        ax.text(x_pos, 4.3, lbl, fontsize=6.6, color="#475569", ha="center")
 
-    fig.suptitle("Boceto Funcional del Dashboard Chilexpress (Vistas 1 a 5 — Diseño Munzner & Gestalt)", fontsize=12, fontweight="bold", y=0.99)
+    # Vista 5: Calidad A/B y Exportacion
+    panel(61.3, 3.0, 37.2, 29.5, fc="#fffbeb", ec="#b45309", lw=1.2)
+    ax.text(62.8, 30.3, "VISTA 5: CALIDAD (6 KRI), POLITICA A/B Y EXPORTACION", fontsize=8.2, fontweight="bold", color="#0f172a")
+    ax.text(62.8, 28.0, "Diferencia cero vs. Sin datos vs. Alerta | Tabla A vs B | Descarga CSV", fontsize=6.8, color="#64748b")
+    # Wireframe tabla
+    for ry in [23.0, 19.5, 16.0, 12.5]:
+        panel(63.0, ry, 33.8, 2.7, fc="#ffffff", ec="#cbd5e1", lw=0.7)
+    ax.text(64.0, 24.3, "M1..M6 (etapa, num/den, estado)  |  Comparacion A vs B", fontsize=6.7, color="#334155", va="center")
+    ax.text(64.0, 20.8, "K1: Pol A = 82.96%  |  Pol B = 82.79% (-0.17 pp)", fontsize=6.7, color="#334155", va="center")
+    ax.text(64.0, 17.3, "K5: Pol A = 4,451   |  Pol B = 4,564 (+113 envios)", fontsize=6.7, color="#334155", va="center")
+    ax.text(64.0, 13.8, "Filtro vacio -> mensaje explicito 'Sin datos' (sin 0%)", fontsize=6.7, color="#991b1b", va="center")
+    panel(63.0, 5.2, 16.0, 4.4, fc="#1e293b", ec="#0f172a", lw=0.9)
+    ax.text(71.0, 7.4, "Exportar Resumen CSV", fontsize=6.9, color="#ffffff", ha="center", va="center", fontweight="bold")
+    panel(80.8, 5.2, 16.0, 4.4, fc="#1e293b", ec="#0f172a", lw=0.9)
+    ax.text(88.8, 7.4, "Exportar Zonas CSV", fontsize=6.9, color="#ffffff", ha="center", va="center", fontweight="bold")
+
+    fig.suptitle("Boceto de Diseno del Tablero (5 Vistas Integradas y Filtros Sincronizados)", fontsize=12, fontweight="bold", y=0.98)
     plt.tight_layout(rect=[0, 0, 1, 0.96])
     plt.savefig(out_dir / "boceto_dashboard.png", dpi=150)
     plt.close(fig)
@@ -256,10 +329,12 @@ def generar_figuras_analiticas(
     ax.set_xlim(900, 3580)
     ax.set_ylim(63.0, 91.5)
     ax.set_xlabel("Volumen de incumplimientos (envíos)")
-    ax.set_ylabel("Cumplimiento observado (% sobre evaluados)")
-    ax.set_title("Priorización Territorial (Política B): Zonas Rurales 8 y 4 lideran urgencia", fontsize=11)
-    ax.grid(True, linestyle="--", alpha=0.35)
-    ax.legend(loc="lower left")
+    ax.set_ylabel("Cumplimiento sobre evaluados (%)")
+    ax.set_title("Cumplimiento vs. envíos incumplidos por zona (Política B)", fontsize=11, fontweight="bold")
+    ax.grid(True, linestyle="--", alpha=0.3)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(loc="lower left", frameon=True)
     plt.tight_layout()
     plt.savefig(out_dir / "01_priorizacion_zonas.png", dpi=150)
     plt.close(fig)
@@ -268,8 +343,8 @@ def generar_figuras_analiticas(
     # 2. Tendencia mensual por tipo_zona y servicio con hito SLA Octubre
     fig, ax = plt.subplots(figsize=(10.5, 5))
     styles = [
-        ("rural", "estandar", "#dc2626", "-", "Rural - Estándar (SLA 96->108h)"),
-        ("rural", "express", "#f97316", "--", "Rural - Express (SLA 48->60h)"),
+        ("rural", "estandar", "#dc2626", "-", "Rural - Estándar (SLA 96 -> 108h)"),
+        ("rural", "express", "#f97316", "--", "Rural - Express (SLA 48 -> 60h)"),
         ("urbana", "estandar", "#1d4ed8", "-", "Urbana - Estándar (SLA 72h)"),
         ("urbana", "express", "#0ea5e9", "--", "Urbana - Express (SLA 24h)"),
     ]
@@ -283,12 +358,14 @@ def generar_figuras_analiticas(
         ax.text(idx_oct + 0.1, 61.5, "Oct 2025: SLA rural +12h", fontsize=8.5, fontweight="bold", color="#111827")
     ax.set_ylabel("Cumplimiento (% de evaluados)")
     ax.set_xlabel("Mes de despacho (2025, cortes UTC por lote)")
-    ax.set_title("Evolución Mensual del Cumplimiento por Ruralidad y Servicio (Política B)")
+    ax.set_title("Evolución mensual del cumplimiento por tipo de zona y servicio", fontsize=11, fontweight="bold")
     ax.set_xticks(range(len(meses)))
     ax.set_xticklabels(meses, rotation=45)
     ax.set_ylim(55, 96)
-    ax.grid(True, linestyle="--", alpha=0.35)
-    ax.legend(fontsize=8.5, loc="lower left")
+    ax.grid(True, linestyle="--", alpha=0.3)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(fontsize=8.5, loc="lower left", frameon=True)
     plt.tight_layout()
     plt.savefig(out_dir / "02_tendencia_mensual_sla.png", dpi=150)
     plt.close(fig)
@@ -312,9 +389,11 @@ def generar_figuras_analiticas(
     ax.set_xticks(x)
     ax.set_xticklabels(est["etiqueta"], fontsize=9.5)
     ax.set_ylabel("Atraso en entregados válidos (horas)")
-    ax.set_title("Atraso de Entregados Válidos (Excluye Pendientes): Cola P90 vs Media y Mediana")
-    ax.grid(axis="y", linestyle="--", alpha=0.35)
-    ax.legend()
+    ax.set_title("Atraso de entregados válidos (sin pendientes): mediana, media y P90", fontsize=11, fontweight="bold")
+    ax.grid(axis="y", linestyle="--", alpha=0.3)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.legend(frameon=True)
     plt.tight_layout()
     plt.savefig(out_dir / "03_atraso_entregados_cola.png", dpi=150)
     plt.close(fig)
@@ -339,8 +418,10 @@ def generar_figuras_analiticas(
     ax.set_xlim(0, 105)
     ax.set_xticks([0, 20, 40, 60, 80, 100])
     ax.set_xlabel("Porcentaje (%)")
-    ax.set_title("Resumen de las 6 Métricas de Calidad Operacional (Post-deduplicación / Ingesta)")
-    ax.grid(axis="x", linestyle="--", alpha=0.35, zorder=0)
+    ax.set_title("Métricas de calidad de datos e integridad de cruces", fontsize=11, fontweight="bold")
+    ax.grid(axis="x", linestyle="--", alpha=0.3, zorder=0)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
     plt.tight_layout()
     plt.savefig(out_dir / "04_calidad_metricas.png", dpi=150)
     plt.close(fig)
